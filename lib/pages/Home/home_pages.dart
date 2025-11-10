@@ -16,7 +16,8 @@ class HomePage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(title,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold)),
               const Text("View all", style: TextStyle(color: Colors.grey)),
             ],
           ),
@@ -36,7 +37,6 @@ class HomePage extends StatelessWidget {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ProductController());
@@ -47,7 +47,6 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Banner - show local placeholder first, then switch to network when available
               Obx(() {
                 final banner = controller.bannerUrl.value;
                 return Container(
@@ -56,7 +55,8 @@ class HomePage extends StatelessWidget {
                     image: DecorationImage(
                       image: banner.isNotEmpty
                           ? NetworkImage(banner)
-                          : const AssetImage("assets/banner.png") as ImageProvider,
+                          : const AssetImage("assets/banner.png")
+                      as ImageProvider,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -77,32 +77,28 @@ class HomePage extends StatelessWidget {
                 );
               }),
 
-              // Sale Section with its own loader
+              // Dynamically build all sections
               Obx(() {
-                if (controller.saleLoading.value) {
+                if (controller.isLoading.value) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: SizedBox(
-                      height: 280,
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   );
                 }
-                return buildSection("Sale", controller.saleProducts);
-              }),
 
-              // New Section with its own loader
-              Obx(() {
-                if (controller.newLoading.value) {
+                if (controller.allSections.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: SizedBox(
-                      height: 280,
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                    child: Center(child: Text("No products available")),
                   );
                 }
-                return buildSection("New", controller.newProducts);
+
+                return Column(
+                  children: controller.allSections.entries
+                      .map((entry) =>
+                      buildSection(entry.key, entry.value))
+                      .toList(),
+                );
               }),
             ],
           ),

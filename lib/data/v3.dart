@@ -45,46 +45,8 @@ var eccomerceJson = {
           "isFavorite": false
         }
       ]
-    },
-    {
-      "title": "New",
-      "subtitle": "You’ve never seen it before!",
-      "items": [
-        {
-          "id": 4,
-          "brand": "TopShop",
-          "name": "Striped Dress",
-          "image": "https://shoptherosieboutique.com/products/on-the-line-striped-dress.jpg",
-          "price": 24,
-          "isNew": true,
-          "rating": 4.6,
-          "reviews": 8,
-          "isFavorite": false
-        },
-        {
-          "id": 5,
-          "brand": "H&M",
-          "name": "Graphic T-Shirt",
-          "image": "https://lp2.hm.com/hmgoepprod?set=source[/a8/6a/a86aa91a26ad0bdbf1ad28b6e27ef0d5b3420543.jpg],origin[dam],category[men_tshirtstanks_printed],type[LOOKBOOKIMAGE],res[m],hmver[1]&call=url[file:/product/main]",
-          "price": 18,
-          "isNew": true,
-          "rating": 4.4,
-          "reviews": 6,
-          "isFavorite": true
-        },
-        {
-          "id": 6,
-          "brand": "Zara",
-          "name": "Casual Hoodie",
-          "image": "https://static.zara.net/photos///2023/I/0/2/p/5642/306/401/2/w/1920/5642306401_6_1_1.jpg?ts=1693496213287",
-          "price": 32,
-          "isNew": true,
-          "rating": 4.9,
-          "reviews": 15,
-          "isFavorite": false
-        }
-      ]
     }
+
   ]
 }
 ;

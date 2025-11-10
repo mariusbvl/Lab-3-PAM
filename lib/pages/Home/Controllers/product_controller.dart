@@ -3,16 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../models/product.dart';
 
-
-
 class ProductController extends GetxController {
-  var saleProducts = <Product>[].obs;
-  var newProducts = <Product>[].obs;
-  var isLoading = false.obs;
-  var saleLoading = false.obs;
-  var newLoading = false.obs;
   var bannerUrl = ''.obs;
-  var image = ''.obs;
+  var isLoading = false.obs;
+
+  var allSections = <String, List<Product>>{}.obs;
   var additionalProducts = <Product>[].obs;
 
   @override
@@ -25,61 +20,48 @@ class ProductController extends GetxController {
     try {
       isLoading.value = true;
 
-      // 1️⃣ Citește fișierul JSON din assets
-      final String jsonString = await rootBundle.loadString('assets/json_files/use.json');
+      final jsonString =
+      await rootBundle.loadString('assets/json_files/use.json');
+      final Map<String, dynamic>? data =
+      jsonDecode(jsonString) as Map<String, dynamic>?;
 
-      // 2️⃣ Decodează conținutul
-      final Map<String, dynamic> data = jsonDecode(jsonString);
-
+      if (data == null || data.isEmpty) return;
 
       final eccomerceData = data['eccomerceJson'];
-      // Banner
-      bannerUrl.value = eccomerceData['header']['bannerImage'];
+      if (eccomerceData is! Map<String, dynamic>) return;
 
-      // Parse sections asynchronously so banner can update immediately
-      saleLoading.value = true;
-      newLoading.value = true;
+      bannerUrl.value =
+          eccomerceData['header']?['bannerImage']?.toString() ?? '';
 
-      // Schedule parsing in the next event loop turn to allow the UI to render banner first
-      Future.delayed(Duration.zero, () {
-        try {
-          final saleList = (eccomerceData['sections'][0]['items'] as List)
-              .map((e) => Product.fromJson(e))
-              .toList();
-          saleProducts.assignAll(saleList);
-        } catch (e) {
-          print('Eroare la parsarea sale products: $e');
-        } finally {
-          saleLoading.value = false;
-        }
-      });
+      final sections = eccomerceData['sections'];
+      if (sections is! List) return;
 
-      Future.delayed(Duration.zero, () {
-        try {
-          final newList = (eccomerceData['sections'][1]['items'] as List)
-              .map((e) => Product.fromJson(e))
-              .toList();
-          newProducts.assignAll(newList);
-        } catch (e) {
-          print('Eroare la parsarea new products: $e');
-        } finally {
-          newLoading.value = false;
-        }
-      });
+      for (var section in sections) {
+        if (section is! Map<String, dynamic>) continue;
+        final title = section['title']?.toString() ?? 'Unknown';
+        final items = section['items'];
+        if (items is! List) continue;
 
-      // Parse additional products from details.relatedProducts if available
-      try {
-        final details = data['details'];
-        final rel = details != null ? details['relatedProducts'] as List? : null;
-        if (rel != null) {
-          additionalProducts.assignAll(rel.map((e) => Product.fromJson(e)).toList());
-        }
-      } catch (e) {
-        print('Eroare la parsarea additional products: $e');
+        final parsed = items
+            .whereType<Map<String, dynamic>>()
+            .map(Product.fromJson)
+            .toList();
+
+        allSections[title] = parsed;
       }
 
-    } catch (e) {
-      print("Eroare la citirea fișierului JSON: $e");
+      final details = data['details'];
+      final related = details?['relatedProducts'];
+      if (related is List) {
+        additionalProducts.assignAll(
+          related
+              .whereType<Map<String, dynamic>>()
+              .map(Product.fromJson)
+              .toList(),
+        );
+      }
+    } catch (e, st) {
+      print('Unexpected error: $e\n$st');
     } finally {
       isLoading.value = false;
     }
